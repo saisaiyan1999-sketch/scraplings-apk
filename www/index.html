@@ -28,12 +28,12 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   html, body {
-    width: 100%; height: 100%; overflow: hidden;
+    width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none;
     background: var(--bg); color: var(--text);
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     touch-action: none;
   }
-  canvas#game { display: block; width: 100vw; height: 100vh; }
+  canvas#game { display: block; width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; touch-action: none; }
 
   /* ================= STORY MOVIE HUD ================= */
   #movie-ui {
@@ -183,12 +183,10 @@
   #rotate-hint .rh-s { font-size: 12px; color: #8ea4bf; }
   @media (orientation: portrait) and (pointer: coarse) { #rotate-hint { display: flex; } }
   #hud {
-    padding-left: max(16px, env(safe-area-inset-left));
-    padding-right: max(16px, env(safe-area-inset-right));
-    padding-top: max(12px, env(safe-area-inset-top));
-    padding-bottom: max(12px, env(safe-area-inset-bottom));    position: fixed; inset: 0; pointer-events: none;
+    position: fixed; inset: 0; pointer-events: none;
     display: none; flex-direction: column; justify-content: space-between;
-    padding: 12px 16px; z-index: 4;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    z-index: 4;
   }
   #hud.visible { display: flex; }
   .hud-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -248,18 +246,56 @@
   }
 
   /* Touch */
-  #touch-controls { display: none; justify-content: space-between; align-items: flex-end; width: 100%; pointer-events: none; padding-bottom: 4px; }
-  .touch-cluster { display: flex; gap: 8px; pointer-events: auto; align-items: flex-end; }
-  .dpad { display: grid; grid-template-columns: repeat(3,46px); grid-template-rows: repeat(2,46px); gap: 5px; }
+  #touch-controls { display: none; justify-content: space-between; align-items: flex-end; width: 100%; pointer-events: none; padding-bottom: 2px; gap: 10px; }
+  .touch-cluster { display: flex; gap: 8px; pointer-events: auto; align-items: flex-end; touch-action: none; }
+  .dpad { display: grid; grid-template-columns: repeat(3,48px); grid-template-rows: repeat(2,48px); gap: 5px; pointer-events: auto; touch-action: none; }
   .touch-btn {
-    width: 46px; height: 46px; border-radius: 12px; border: 1px solid rgba(120,185,235,0.35);
-    background: rgba(10,20,36,0.68); color: var(--text); font-family: ui-monospace, monospace;
-    font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-direction: column;
+    width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(120,185,235,0.42);
+    background: rgba(10,20,36,0.72); color: var(--text); font-family: ui-monospace, monospace;
+    font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-direction: column;
+    pointer-events: auto; touch-action: none;
   }
-  .touch-btn.big { width: 58px; height: 58px; border-radius: 14px; font-size: 11px; }
-  .touch-btn.active { background: rgba(245,166,35,0.34); border-color: var(--amber); }
-  .touch-btn.mag.active { background: rgba(56,226,255,0.3); border-color: var(--cyan); }
+  .touch-btn.big { width: 60px; height: 60px; border-radius: 15px; font-size: 11px; }
+  .touch-btn.active { background: rgba(245,166,35,0.42); border-color: var(--amber); transform: scale(0.95); }
+  .touch-btn.mag.active { background: rgba(56,226,255,0.36); border-color: var(--cyan); }
+  .joy-pad {
+    display: none; position: relative; width: 108px; height: 108px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(16,32,56,0.52) 0%, rgba(8,18,34,0.72) 100%);
+    border: 2px solid rgba(56,226,255,0.42); box-shadow: inset 0 0 18px rgba(0,0,0,0.5);
+    pointer-events: auto; touch-action: none; flex-shrink: 0;
+  }
+  .joy-knob {
+    position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7);
+    border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+    pointer-events: none; transition: transform 0.04s linear;
+  }
+  .joy-pad.active { border-color: var(--amber); }
+  .joy-pad.active .joy-knob { background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b); }
   @media (pointer: coarse), (max-width: 780px) { #touch-controls { display: flex; } .controls-strip { display: none; } }
+  @media (max-height: 480px) {
+    .mm-stack { left: max(16px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); gap: 5px; }
+    .mm-logo { font-size: clamp(28px, 10vh, 46px); margin-bottom: 2px; }
+    .mm-eyebrow { font-size: 9px; letter-spacing: 0.18em; }
+    .mm-btn { padding: 6px 14px; font-size: 11.5px; min-width: 210px; }
+    .mm-btn.primary, .mm-btn.continue { padding: 8px 18px; font-size: 13px; min-width: 225px; }
+    .mm-sub-row .mm-btn { min-width: 102px; padding: 6px 10px; font-size: 10px; }
+    .mm-top-right { top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+    .mm-dev-btn { right: max(12px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+    .hud-card { padding: 4px 7px; gap: 6px; border-radius: 8px; }
+    .hud-group { gap: 5px; }
+    .label { font-size: 8px; }
+    .value { font-size: 11px; }
+    .fuel-wrap { min-width: 74px; }
+    .icon-btn { padding: 4px 7px; font-size: 10px; }
+    .toast { top: 52px; font-size: 10.5px; padding: 4px 10px; }
+    .panel { padding: 12px 16px; max-height: 94dvh; border-radius: 14px; }
+    h2 { font-size: 18px; margin-bottom: 4px; }
+    .movie-bar-top { height: 34px; }
+    .movie-bar-bot { height: 52px; }
+    #movie-ui { padding: 10px 14px 14px; }
+    #btn-skip-movie { top: 6px; right: 12px; padding: 5px 12px; font-size: 10px; }
+  }
 
   /* Toast */
   .toast {
@@ -549,12 +585,13 @@
 
   <div>
     <div id="touch-controls">
-      <div class="dpad">
-        <div></div><button class="touch-btn" id="tc-up">▲</button><div></div>
-        <button class="touch-btn" id="tc-left">◀</button>
-        <button class="touch-btn" id="tc-down">▼</button>
-        <button class="touch-btn" id="tc-right">▶</button>
+      <div class="dpad" id="tc-dpad">
+        <div></div><button type="button" class="touch-btn" id="tc-up">▲</button><div></div>
+        <button type="button" class="touch-btn" id="tc-left">◀</button>
+        <button type="button" class="touch-btn" id="tc-down">▼</button>
+        <button type="button" class="touch-btn" id="tc-right">▶</button>
       </div>
+      <div class="joy-pad" id="tc-joy"><div class="joy-knob" id="tc-joy-knob"></div></div>
       <div class="touch-cluster">
         <button class="touch-btn big" id="tc-arm" style="display:none; border-color:rgba(56,226,255,0.75); color:#38e2ff;">🦾<span>ARM</span></button>
         <button class="touch-btn big" id="tc-drop">✕<span>DROP</span></button>
@@ -665,6 +702,7 @@
     <div class="slider-row"><span>BGM VOL</span><input type="range" id="opt-bgm" min="0" max="100" value="45" /><span id="opt-bgm-lbl">45%</span></div>
     <div class="pill-row" style="margin-top:10px;">
       <button class="pill amber" id="opt-toggle-ctrl">Controls: DIRECT</button>
+      <button class="pill cyan" id="opt-toggle-touch">Touch: D-PAD</button>
       <button class="pill cyan" id="opt-toggle-mute">Audio: ON</button>
       <button class="pill" id="opt-toggle-shake">Screen Shake: ON</button>
     </div>
@@ -719,6 +757,7 @@
     <div class="slider-row"><span>BGM VOL</span><input type="range" id="vol-bgm" min="0" max="100" value="45" /><span id="vol-bgm-lbl">45%</span></div>
     <div class="pill-row" style="margin-top:10px;">
       <button class="pill amber" id="p-toggle-ctrl">Controls: DIRECT</button>
+      <button class="pill cyan" id="p-toggle-touch">Touch: D-PAD</button>
       <button class="pill cyan" id="p-toggle-mute">Audio: ON</button>
     </div>
     <div class="btn-row" style="margin-top:14px;">
@@ -989,7 +1028,7 @@
   const makeWallet = () => ({ credits: 0, levels: { thrust: 0, tank: 0, magnet: 0, hull: 0, magshield: 0 } });
   const makeCharStyle = (suit = 'white', trim = 'cyan') => ({ skin: 'default', suit, trim });
   const DEFAULT_SAVE = {
-    mode: 'campaign', world: 1, difficulty: 'normal', controlMode: 'direct', reduceShake: false,
+    mode: 'campaign', world: 1, difficulty: 'normal', controlMode: 'direct', touchStyle: 'dpad', reduceShake: false,
     unlockedCount: 0, campaignLevel: 0, campaignLives: 3, freerunLevel: 0, zenLevel: 0,
     hasActiveRun: false, activeDeliveredIds: [],
     gems: 120, // starter welcome gems so player can try the Shop right away!
@@ -1452,14 +1491,16 @@
     const p = Math.min(1, movieSceneT / sc.dur);
     const fade = Math.min(1, p * 4.5, (1 - p) * 4.5);
 
+    const bm = activeMovieId === 'world2' ? BIOMES.magnet : BIOMES.sunlit;
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#03060e'; ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    const fbg = ctx.createRadialGradient(window.innerWidth * 0.4, window.innerHeight * 0.25, 40, window.innerWidth * 0.5, window.innerHeight * 0.5, Math.max(window.innerWidth, window.innerHeight) * 0.85);
+    fbg.addColorStop(0, bm.sky0); fbg.addColorStop(0.55, bm.sky1); fbg.addColorStop(1, bm.sky2);
+    ctx.fillStyle = fbg; ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
     ctx.translate(viewOffsetX, viewOffsetY); ctx.scale(viewScale, viewScale);
     ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
 
     // Base sky & stars
-    const bm = activeMovieId === 'world2' ? BIOMES.magnet : BIOMES.sunlit;
     const g = ctx.createRadialGradient(W * 0.4, H * 0.25, 40, W * 0.5, H * 0.5, W * 0.9);
     g.addColorStop(0, bm.sky0); g.addColorStop(0.55, bm.sky1); g.addColorStop(1, bm.sky2);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1575,7 +1616,7 @@
   let drone = null, asteroids = [], walls = [], bays = [], cargo = [], pylons = [], winds = [], debris = [], bars = [], cutters = [], meteors = [];
   let polarityZones = [], conveyors = [], emps = [], particles = [], popups = [], wreckBits = [];
   let armAnim = null;
-  const input = { up: false, down: false, left: false, right: false, brake: false };
+  const input = { up: false, down: false, left: false, right: false, brake: false, joyX: 0, joyY: 0 };
 
   function updateControlsStrip() {
     const strip = document.getElementById('controls-strip');
@@ -1778,16 +1819,92 @@
     if (e.code === 'KeyD' || e.code === 'ArrowRight') input.right = false;
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.brake = false;
   });
-  const bindT = (id, k) => {
+  // Multi-touch D-Pad (with slide-across diagonals!) + Smooth Virtual Thumb Joystick
+  function updateTouchStyleUI() {
+    const isJoy = save.touchStyle === 'joystick';
+    const dpad = document.getElementById('tc-dpad');
+    const joy = document.getElementById('tc-joy');
+    if (dpad) dpad.style.display = isJoy ? 'none' : 'grid';
+    if (joy) joy.style.display = isJoy ? 'block' : 'none';
+    const lbl = `Touch: ${isJoy ? 'JOYSTICK' : 'D-PAD'}`;
+    const ot = document.getElementById('opt-toggle-touch'); if (ot) ot.textContent = lbl;
+    const pt = document.getElementById('p-toggle-touch'); if (pt) pt.textContent = lbl;
+  }
+  const dpadEl = document.getElementById('tc-dpad');
+  const dpadBtns = { up: document.getElementById('tc-up'), down: document.getElementById('tc-down'), left: document.getElementById('tc-left'), right: document.getElementById('tc-right') };
+  let dpadPtr = null;
+  function clearDpad() {
+    dpadPtr = null;
+    input.up = input.down = input.left = input.right = false;
+    Object.values(dpadBtns).forEach(b => b && b.classList.remove('active'));
+  }
+  function applyDpadPoint(clientX, clientY) {
+    const r = dpadEl.getBoundingClientRect();
+    const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.62;
+    const dx = clientX - cx, dy = clientY - cy, dead = Math.min(r.width, r.height) * 0.14;
+    const up = dy < -dead * 0.85, down = dy > dead * 1.15, left = dx < -dead, right = dx > dead;
+    input.up = up; input.down = down; input.left = left; input.right = right;
+    dpadBtns.up.classList.toggle('active', up); dpadBtns.down.classList.toggle('active', down);
+    dpadBtns.left.classList.toggle('active', left); dpadBtns.right.classList.toggle('active', right);
+  }
+  dpadEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); sfx.init();
+    dpadPtr = e.pointerId;
+    try { dpadEl.setPointerCapture(e.pointerId); } catch {}
+    applyDpadPoint(e.clientX, e.clientY);
+  });
+  dpadEl.addEventListener('pointermove', (e) => {
+    if (dpadPtr !== e.pointerId) return;
+    e.preventDefault();
+    applyDpadPoint(e.clientX, e.clientY);
+  });
+  const endDpad = (e) => { if (dpadPtr === e.pointerId) clearDpad(); };
+  dpadEl.addEventListener('pointerup', endDpad);
+  dpadEl.addEventListener('pointercancel', endDpad);
+
+  const joyEl = document.getElementById('tc-joy'), joyKnob = document.getElementById('tc-joy-knob');
+  let joyPtr = null;
+  function clearJoy() {
+    joyPtr = null; input.joyX = 0; input.joyY = 0;
+    joyEl.classList.remove('active');
+    joyKnob.style.transform = 'translate(0px, 0px)';
+  }
+  function applyJoyPoint(clientX, clientY) {
+    const r = joyEl.getBoundingClientRect();
+    const maxR = r.width * 0.34;
+    let dx = clientX - (r.left + r.width * 0.5), dy = clientY - (r.top + r.height * 0.5);
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+    joyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    const nx = dx / maxR, ny = dy / maxR;
+    input.joyX = Math.abs(nx) < 0.12 ? 0 : nx;
+    input.joyY = Math.abs(ny) < 0.12 ? 0 : ny;
+  }
+  joyEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); sfx.init();
+    joyPtr = e.pointerId; joyEl.classList.add('active');
+    try { joyEl.setPointerCapture(e.pointerId); } catch {}
+    applyJoyPoint(e.clientX, e.clientY);
+  });
+  joyEl.addEventListener('pointermove', (e) => {
+    if (joyPtr !== e.pointerId) return;
+    e.preventDefault();
+    applyJoyPoint(e.clientX, e.clientY);
+  });
+  const endJoy = (e) => { if (joyPtr === e.pointerId) clearJoy(); };
+  joyEl.addEventListener('pointerup', endJoy);
+  joyEl.addEventListener('pointercancel', endJoy);
+
+  const bindTap = (id, fn) => {
     const el = document.getElementById(id);
-    const on = (e) => { e.preventDefault(); sfx.init(); input[k] = true; el.classList.add('active'); };
-    const off = (e) => { e.preventDefault(); input[k] = false; el.classList.remove('active'); };
-    el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointerleave', off); el.addEventListener('pointercancel', off);
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); sfx.init(); el.classList.add('active'); fn(); });
+    const off = () => el.classList.remove('active');
+    el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
   };
-  bindT('tc-up', 'up'); bindT('tc-down', 'down'); bindT('tc-left', 'left'); bindT('tc-right', 'right');
-  document.getElementById('tc-mag').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerMagnet(); });
-  document.getElementById('tc-drop').addEventListener('pointerdown', (e) => { e.preventDefault(); releaseChain(true, false); });
-  document.getElementById('tc-arm').addEventListener('pointerdown', (e) => { e.preventDefault(); sfx.init(); triggerHandDrop(); });
+  bindTap('tc-mag', () => triggerMagnet());
+  bindTap('tc-drop', () => releaseChain(true, false));
+  bindTap('tc-arm', () => triggerHandDrop());
+  updateTouchStyleUI();
 
   function toggleMute() {
     sfx.init(); save.muted = !save.muted; persist(); sfx.syncVolumes();
@@ -2100,6 +2217,7 @@
     document.getElementById('vol-sfx-lbl').textContent = Math.round(save.sfxVol * 100) + '%';
     document.getElementById('vol-bgm-lbl').textContent = Math.round(save.bgmVol * 100) + '%';
     document.getElementById('p-toggle-ctrl').textContent = `Controls: ${save.controlMode.toUpperCase()}`;
+    updateTouchStyleUI();
     document.getElementById('p-toggle-mute').textContent = `Audio: ${save.muted ? 'OFF' : 'ON'}`;
     setScreen('pause');
   }
@@ -2134,6 +2252,7 @@
     document.getElementById('opt-sfx').value = Math.round(save.sfxVol * 100); document.getElementById('opt-sfx-lbl').textContent = Math.round(save.sfxVol * 100) + '%';
     document.getElementById('opt-bgm').value = Math.round(save.bgmVol * 100); document.getElementById('opt-bgm-lbl').textContent = Math.round(save.bgmVol * 100) + '%';
     document.getElementById('opt-toggle-ctrl').textContent = `Controls: ${save.controlMode.toUpperCase()}`;
+    updateTouchStyleUI();
     document.getElementById('opt-toggle-mute').textContent = `Audio: ${save.muted ? 'OFF' : 'ON'}`;
     document.getElementById('opt-toggle-shake').textContent = `Screen Shake: ${save.reduceShake ? 'OFF' : 'ON'}`;
     setScreen('options');
@@ -2194,6 +2313,9 @@
   const flipCtrl = () => { save.controlMode = save.controlMode === 'direct' ? 'classic' : 'direct'; persist(); document.getElementById('opt-toggle-ctrl').textContent = `Controls: ${save.controlMode.toUpperCase()}`; document.getElementById('p-toggle-ctrl').textContent = `Controls: ${save.controlMode.toUpperCase()}`; };
   document.getElementById('opt-toggle-ctrl').addEventListener('click', flipCtrl);
   document.getElementById('p-toggle-ctrl').addEventListener('click', flipCtrl);
+  const flipTouch = () => { save.touchStyle = save.touchStyle === 'joystick' ? 'dpad' : 'joystick'; clearDpad(); clearJoy(); persist(); updateTouchStyleUI(); };
+  document.getElementById('opt-toggle-touch').addEventListener('click', flipTouch);
+  document.getElementById('p-toggle-touch').addEventListener('click', flipTouch);
   document.getElementById('opt-toggle-mute').addEventListener('click', toggleMute);
   document.getElementById('p-toggle-mute').addEventListener('click', toggleMute);
   document.getElementById('opt-toggle-shake').addEventListener('click', () => { save.reduceShake = !save.reduceShake; persist(); document.getElementById('opt-toggle-shake').textContent = `Screen Shake: ${save.reduceShake ? 'OFF' : 'ON'}`; });
@@ -2568,13 +2690,15 @@
       const isClassic = save.controlMode === 'classic';
       let thrusting = false, tx = 0, ty = -1, brakeActive = input.brake && !drone.landedBay && (drone.fuel > 0 || noFuelLimit);
       if (isClassic) {
-        thrusting = input.up && (drone.fuel > 0 || noFuelLimit);
-        const rot = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-        if (rot !== 0 && (!drone.landedBay || thrusting)) drone.omega += rot * 5.8 * dt;
-        if (input.down) brakeActive = true; drone.omega *= Math.pow(0.22, dt); tx = Math.sin(drone.angle); ty = -Math.cos(drone.angle);
+        thrusting = (input.up || input.joyY < -0.25) && (drone.fuel > 0 || noFuelLimit);
+        const rot = ((input.right ? 1 : 0) - (input.left ? 1 : 0)) + input.joyX;
+        if (Math.abs(rot) > 0.05 && (!drone.landedBay || thrusting)) drone.omega += Math.max(-1, Math.min(1, rot)) * 5.8 * dt;
+        if (input.down || input.joyY > 0.45) brakeActive = true; drone.omega *= Math.pow(0.22, dt); tx = Math.sin(drone.angle); ty = -Math.cos(drone.angle);
       } else {
-        const ix = (input.right ? 1 : 0) - (input.left ? 1 : 0), iy = (input.down ? 1 : 0) - (input.up ? 1 : 0), mag = Math.hypot(ix, iy);
-        if (mag > 0 && (drone.fuel > 0 || noFuelLimit)) { thrusting = true; tx = ix / mag; ty = iy / mag; }
+        let ix = ((input.right ? 1 : 0) - (input.left ? 1 : 0)) + input.joyX;
+        let iy = ((input.down ? 1 : 0) - (input.up ? 1 : 0)) + input.joyY;
+        const mag = Math.min(1, Math.hypot(ix, iy));
+        if (mag > 0.05 && (drone.fuel > 0 || noFuelLimit)) { thrusting = true; const rawM = Math.hypot(ix, iy) || 1; tx = (ix / rawM) * mag; ty = (iy / rawM) * mag; }
         const want = drone.landedBay ? drone.landedBay.angle : Math.max(-0.56, Math.min(0.56, ix * 0.34 + drone.vx * 0.0014));
         drone.angle += (want - drone.angle) * Math.min(1, dt * 8.5); drone.omega = 0;
       }
@@ -3014,14 +3138,20 @@
   function render() {
     if (screen === 'movie') return;
     const sk = save.reduceShake ? 0 : shake;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#04070e'; ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    const bm = BIOMES[activeSector.biome] || BIOMES.sunlit;
+    const cw = window.innerWidth, ch = window.innerHeight;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Full-bleed space backdrop (zero black bars on wide 19.5:9 / 20:9 phones!)
+    const bgG = ctx.createRadialGradient(cw * 0.3, ch * 0.2, 30, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.85);
+    bgG.addColorStop(0, bm.sky0); bgG.addColorStop(0.55, bm.sky1); bgG.addColorStop(1, bm.sky2);
+    ctx.fillStyle = bgG; ctx.fillRect(0, 0, cw, ch);
     ctx.translate(viewOffsetX + (Math.random() - 0.5) * sk, viewOffsetY + (Math.random() - 0.5) * sk); ctx.scale(viewScale, viewScale);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
     drawBackground();
     if (screen !== 'menu') { drawPolarityAndConveyors(); drawWinds(); drawWalls(); drawBays(); drawAsteroidsAndHazards(); drawEmps(); drawPylons(); drawChains(); drawCargo(); }
     drawDrone();
     if (screen !== 'menu') { drawDarknessMask(); drawDropGuide(); drawParticlesAndPopups(); }
-    ctx.strokeStyle = 'rgba(130,185,235,0.18)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2); ctx.restore();
+    ctx.strokeStyle = 'rgba(130,185,235,0.22)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2); ctx.restore();
   }
 
   let lastNow = performance.now(), acc = 0;
